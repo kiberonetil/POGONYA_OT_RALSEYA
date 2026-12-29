@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТЕНЕРАЗЛОМ — главы 1 и 2 (фан-страница в стиле Deltarune)</title>
+<style>
+  :root{
+    --bg:#000; --fg:#fff; --red:#ff2a2a; --yellow:#ffd52e;
+    --orange:#ff9c1a; --dim:#8a8a8a; --blue:#7fb4ff; --green:#3ddc55;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    color:var(--fg);
+    font-family:"Courier New",Courier,monospace;
+    font-size:18px; line-height:1.5;
+    overflow:hidden; user-select:none;
+    background:#000;
+  }
+  #app{
+    max-width:720px; margin:0 auto; height:100%;
+    display:flex; align-items:center; justify-content:center; padding:12px;
+    background:
+      radial-gradient(120% 90% at 50% 10%, #0d0d1f 0%, #050509 55%, #000 100%);
+  }
+  section{width:100%; outline:none}
+  [hidden]{display:none !important}
+  button{font:inherit; color:inherit; background:none; border:none; cursor:pointer}
+  :focus-visible{outline:3px solid var(--yellow); outline-offset:3px}
+
+  /* ---------- интро и титул ---------- */
+  #intro,#title2{display:flex; flex-direction:column; align-items:center; gap:26px; text-align:center}
+  .logo{
+    font-size:clamp(36px,9vw,76px); font-weight:bold; letter-spacing:.2em;
+    color:#fff; animation:glow 2.4s ease-in-out infinite alternate;
+    filter:drop-shadow(0 0 18px rgba(255,255,255,.25));
+  }
+  @keyframes glow{
+    from{text-shadow:0 0 6px rgba(255,255,255,.35); transform:scale(1)}
+    to{text-shadow:0 0 26px rgba(255,255,255,.95); transform:scale(1.015)}
+  }
+  .logo .r{color:var(--red); text-shadow:0 0 14px rgba(255,42,42,.8)}
+  .logo .g{color:var(--blue); text-shadow:0 0 14px rgba(127,180,255,.8)}
+  .logo small{
+    display:block; font-size:.2em; letter-spacing:.45em; color:var(--dim); margin-top:12px;
+    text-shadow:none;
+  }
+  .hint{color:var(--dim); font-size:16px}
+  .hint b{color:var(--fg)}
+  .startline{font-size:20px; animation:blink 1.1s steps(2) infinite; cursor:pointer;
+             text-shadow:0 0 10px rgba(255,255,255,.4)}
+  @keyframes blink{50%{opacity:0}}
+  .heart{
+    color:var(--red); font-size:28px; line-height:1;
+    filter:drop-shadow(0 0 10px rgba(255,42,42,.9));
+    animation:pulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse{from{transform:scale(1)} to{transform:scale(1.25)}}
+  .disclaimer{color:var(--dim); font-size:13px; max-width:34em}
+
+  /* ---------- рамки ---------- */
+  .box{
+    border:4px solid #fff; background:#000; padding:14px 18px;
+    box-shadow:0 0 0 2px #000, 0 0 22px rgba(255,255,255,.14),
+               inset 0 0 24px rgba(255,255,255,.05);
+  }
+
+  /* ---------- диалог ---------- */
+  #dialogue{display:flex; flex-direction:column; align-items:center; gap:18px}
+  .scene{
+    width:100%; max-width:560px; aspect-ratio:16/8;
+    border:4px solid #fff; position:relative; overflow:hidden; background:#000;
+    box-shadow:0 0 26px rgba(127,180,255,.22), inset 0 0 30px rgba(0,0,0,.6);
+  }
+  .scene svg{position:absolute; inset:0; width:100%; height:100%}
+  #dlg{width:100%; max-width:560px; min-height:7.6em; cursor:pointer}
+  #dlg .cont{color:var(--dim); font-size:14px; text-align:right}
+  .who{display:inline-block; font-size:13px; letter-spacing:.14em; margin-bottom:8px;
+       padding:1px 8px; border:2px solid currentColor;
+       box-shadow:0 0 10px currentColor}
+  .who-y{color:var(--yellow)} .who-b{color:var(--blue)}
+  .who-g{color:#9a9ac4} .who-p{color:#b46cff}
+  #dlg-who{display:none}
+
+  /* ---------- бой ---------- */
+  #battle{display:flex; flex-direction:column; align-items:center; gap:12px}
+  .enemy{display:flex; flex-direction:column; align-items:center; gap:6px; min-height:150px}
+  .enemy .name{font-size:15px; letter-spacing:.15em; text-shadow:0 0 8px rgba(255,255,255,.35)}
+  .enemy svg{filter:drop-shadow(0 10px 10px rgba(0,0,0,.7))}
+  #dmg-pop{position:relative; height:26px; font-size:24px; color:var(--red);
+           font-weight:bold; opacity:0; transition:opacity .3s;
+           text-shadow:0 0 10px rgba(255,42,42,.7)}
+  #dmg-pop.heal{color:var(--green); text-shadow:0 0 10px rgba(61,220,85,.7)}
+  #dmg-pop.show{opacity:1; transform:translateY(-4px)}
+  .hurt{animation:shake .3s linear 3}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  #field{
+    width:100%; max-width:560px; height:190px;
+    border:4px solid #fff; position:relative; background:#000; overflow:hidden;
+    box-shadow:0 0 24px rgba(255,255,255,.18), inset 0 0 34px rgba(255,255,255,.06);
+  }
+  #field .enemy-say{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:14px 22px; text-align:center; font-size:17px; color:#fff;
+    text-shadow:0 0 8px rgba(255,255,255,.25);
+  }
+  #cv{position:absolute; inset:0; width:100%; height:100%}
+  body.shake{animation:shake .25s linear 2}
+
+  .statusbar{width:100%; max-width:560px; display:flex; align-items:center; gap:12px; font-size:16px}
+  .hpwrap{flex:1.4; display:flex; align-items:center; gap:8px}
+  .hpbar{flex:1; height:16px; background:#3a0808; border:2px solid #fff; position:relative;
+         box-shadow:0 0 10px rgba(255,255,255,.2)}
+  .hpfill{position:absolute; inset:0; width:100%; background:var(--yellow); transition:width .25s;
+          box-shadow:inset 0 -5px 6px rgba(0,0,0,.35), inset 0 3px 4px rgba(255,255,255,.5)}
+  .hpnum{min-width:70px; text-align:right}
+  .tpwrap{flex:1; display:flex; align-items:center; gap:8px}
+  .tpbar{flex:1; height:12px; background:#0d1e3a; border:2px solid #fff}
+  .tpfill{height:100%; width:0%; background:#4fc3ff; transition:width .2s;
+          box-shadow:inset 0 2px 3px rgba(255,255,255,.5)}
+  .tpnum{min-width:64px; text-align:right}
+
+  .menu{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; max-width:560px}
+  .btn{
+    flex:1 1 96px; max-width:150px; padding:10px 6px;
+    border:3px solid var(--orange); color:var(--orange);
+    font-size:17px; letter-spacing:.08em; background:#000; text-align:center;
+    box-shadow:0 0 10px rgba(255,156,26,.25), inset 0 0 8px rgba(255,156,26,.12);
+    transition:box-shadow .15s;
+  }
+  .btn.sel{
+    background:var(--orange); color:#000;
+    box-shadow:0 0 20px rgba(255,156,26,.8);
+  }
+  .btn.spare-able{border-color:var(--yellow); color:var(--yellow);
+                  box-shadow:0 0 12px rgba(255,213,46,.45)}
+  .btn.sel.spare-able{background:var(--yellow); box-shadow:0 0 22px rgba(255,213,46,.85)}
+  .btn.blue{border-color:var(--blue); color:var(--blue);
+            box-shadow:0 0 10px rgba(127,180,255,.3), inset 0 0 8px rgba(127,180,255,.12)}
+  .btn.sel.blue{background:var(--blue); box-shadow:0 0 20px rgba(127,180,255,.8)}
+  .sub{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+  .sub .btn{max-width:none; flex:0 1 auto; padding:8px 16px; font-size:16px}
+  #actmsg{min-height:1.5em; font-size:16px; color:var(--dim); text-align:center; width:100%; max-width:560px}
+
+  #timing{position:absolute; left:8px; right:8px; bottom:10px; height:26px;
+          border:2px solid #fff; display:none;
+          background:linear-gradient(#111,#000)}
+  #cursor{position:absolute; top:-4px; bottom:-4px; width:10px; background:var(--red);
+          box-shadow:0 0 12px rgba(255,42,42,.9)}
+  #timing .zone{position:absolute; top:0; bottom:0; background:rgba(255,213,46,.4);
+                left:calc(50% - 12px); width:24px;
+                box-shadow:0 0 14px rgba(255,213,46,.6)}
+
+  .touchpad{display:none; gap:6px; justify-content:center; margin-top:2px}
+  .touchpad .btn{flex:0 0 52px; max-width:none; padding:12px 0; font-size:16px}
+  @media (pointer:coarse){ .touchpad{display:flex} }
+
+  /* ---------- финал ---------- */
+  #end{display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center}
+  #end .big{font-size:clamp(28px,7vw,52px); letter-spacing:.2em; font-weight:bold}
+  #end .big.lose{color:var(--red); text-shadow:0 0 24px rgba(255,42,42,.7)}
+  #end .big.win{color:var(--yellow); text-shadow:0 0 24px rgba(255,213,46,.7)}
+  .statline{color:var(--dim)}
+  #end-more{letter-spacing:.4em; color:var(--yellow); animation:blink 1.4s steps(2) infinite}
+  .endbtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .endbtns .btn{flex:0 1 auto}
+
+  @media (prefers-reduced-motion:reduce){
+    .logo,.heart,.startline,#end-more{animation:none}
+    .hurt,body.shake{animation:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ ИНТРО ============ -->
+  <section id="intro" tabindex="-1">
+    <div class="logo">ТЕНЕ<span class="r">Р</span>АЗЛОМ<small>фан-страница в духе Deltarune</small></div>
+    <div class="heart">&#9829;</div>
+    <p class="startline">[ НАЖМИ, ЧТОБЫ НАЧАТЬ ]</p>
+    <p class="hint">Управление: <b>&#8592; &#8593; &#8595; &#8594;</b> — движение души,
+       <b>Z</b> / <b>Enter</b> — подтвердить, <b>X</b> — пропустить текст</p>
+    <p class="disclaimer">Неофициальная фанатская страница-оммаж. Оригинальная игра Deltarune
+       принадлежит Toby Fox — здесь только собственные тексты и рисованная кодом графика.</p>
+  </section>
+
+  <!-- ============ ТИТУЛ ГЛАВЫ 2 ============ -->
+  <section id="title2" hidden tabindex="-1">
+    <div class="logo">ПО<span class="g">Р</span>ОГ<small>глава вторая &middot; продолжение ТЕНЕРАЗЛОМА</small></div>
+    <div class="heart">&#9829;</div>
+    <p class="startline">[ ПРОДОЛЖИТЬ ]</p>
+  </section>
+
+  <!-- ============ ДИАЛОГ ============ -->
+  <section id="dialogue" hidden tabindex="-1">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#04040c"/>
+            <stop offset=".65" stop-color="#0b0d24"/>
+            <stop offset="1" stop-color="#131736"/>
+          </linearGradient>
+          <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fdfae6" stop-opacity=".9"/>
+            <stop offset=".45" stop-color="#ded8b8" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#ded8b8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#171b38"/>
+            <stop offset="1" stop-color="#07080f"/>
+          </linearGradient>
+          <linearGradient id="pillarG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#1c2748"/>
+            <stop offset=".5" stop-color="#2c3c6a"/>
+            <stop offset="1" stop-color="#141c34"/>
+          </linearGradient>
+          <radialGradient id="gateGlow" cx="50%" cy="30%" r="70%">
+            <stop offset="0" stop-color="#cfe4ff" stop-opacity=".55"/>
+            <stop offset=".5" stop-color="#5f86c9" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#5f86c9" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="blobG" cx="38%" cy="32%" r="75%">
+            <stop offset="0" stop-color="#7e63e0"/>
+            <stop offset=".55" stop-color="#43309a"/>
+            <stop offset="1" stop-color="#1b1145"/>
+          </radialGradient>
+          <radialGradient id="fireflyG" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/>
+            <stop offset=".4" stop-color="#ffd52e" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ffd52e" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="softG" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+        </defs>
+
+        <rect width="560" height="280" fill="url(#skyG)"/>
+
+        <!-- звёзды -->
+        <g fill="#eaf2ff">
+          <circle cx="60" cy="42" r="1.4" opacity=".9"/><circle cx="118" cy="26" r="1" opacity=".6"/>
+          <circle cx="205" cy="58" r="1.3" opacity=".8"/><circle cx="255" cy="30" r="1" opacity=".55"/>
+          <circle cx="330" cy="46" r="1.4" opacity=".9"/><circle cx="392" cy="24" r="1" opacity=".6"/>
+          <circle cx="452" cy="70" r="1.2" opacity=".7"/><circle cx="510" cy="40" r="1.1" opacity=".65"/>
+          <circle cx="86" cy="92" r="1" opacity=".5"/><circle cx="168" cy="98" r="1" opacity=".5"/>
+          <circle cx="290" cy="102" r="1.1" opacity=".55"/><circle cx="428" cy="108" r="1" opacity=".5"/>
+        </g>
+
+        <!-- луна -->
+        <circle cx="472" cy="52" r="46" fill="url(#moonHalo)"/>
+        <circle cx="472" cy="52" r="21" fill="#f4efda"/>
+        <circle cx="465" cy="46" r="4" fill="#ded8b8" opacity=".7"/>
+        <circle cx="478" cy="58" r="3" fill="#ded8b8" opacity=".7"/>
+        <circle cx="473" cy="42" r="2" fill="#ded8b8" opacity=".6"/>
+
+        <!-- дальний город -->
+        <g fill="#0a0e20">
+          <rect x="0" y="150" width="70" height="130"/>
+          <rect x="70" y="176" width="46" height="104"/>
+          <rect x="440" y="168" width="52" height="112"/>
+          <rect x="492" y="146" width="68" height="134"/>
+          <path d="M36 150 L54 118 L72 150 Z"/>
+          <path d="M500 146 L526 108 L552 146 Z"/>
+        </g>
+        <!-- огоньки в окнах -->
+        <g fill="#ffd97a" opacity=".8">
+          <rect x="14" y="166" width="5" height="7"/><rect x="30" y="184" width="5" height="7"/>
+          <rect x="84" y="192" width="5" height="7"/><rect x="502" y="162" width="5" height="7"/>
+          <rect x="522" y="186" width="5" height="7"/>
+        </g>
+
+        <!-- колонны -->
+        <g>
+          <rect x="46" y="86" width="34" height="180" fill="url(#pillarG)"/>
+          <rect x="40" y="78" width="46" height="12" fill="#25325c"/>
+          <rect x="40" y="258" width="46" height="10" fill="#101730"/>
+          <rect x="480" y="86" width="34" height="180" fill="url(#pillarG)"/>
+          <rect x="474" y="78" width="46" height="12" fill="#25325c"/>
+          <rect x="474" y="258" width="46" height="10" fill="#101730"/>
+          <g stroke="#46598f" stroke-width="1.4" opacity=".7">
+            <line x1="56" y1="94" x2="56" y2="262"/><line x1="66" y1="94" x2="66" y2="262"/>
+            <line x1="490" y1="94" x2="490" y2="262"/><line x1="500" y1="94" x2="500" y2="262"/>
+          </g>
+        </g>
+
+        <!-- пол -->
+        <rect x="0" y="230" width="560" height="50" fill="url(#floorG)"/>
+        <g stroke="#2c3a68" stroke-width="1.2" opacity=".65">
+          <line x1="0" y1="242" x2="560" y2="242"/><line x1="0" y1="256" x2="560" y2="256"/>
+          <line x1="0" y1="270" x2="560" y2="270"/>
+          <line x1="120" y1="230" x2="70" y2="280"/><line x1="440" y1="230" x2="490" y2="280"/>
+          <line x1="230" y1="230" x2="210" y2="280"/><line x1="330" y1="230" x2="350" y2="280"/>
+        </g>
+
+        <!-- врата с потусторонним светом -->
+        <g>
+          <rect x="180" y="60" width="200" height="176" fill="#0d1526"/>
+          <rect x="192" y="72" width="176" height="160" fill="#060a16"/>
+          <ellipse cx="280" cy="200" rx="120" ry="92" fill="url(#gateGlow)"/>
+          <path d="M204 232 L204 116 Q280 58 356 116 L356 232 Z"
+                fill="#0a1024" stroke="#5f86c9" stroke-width="3"/>
+          <path d="M218 232 L218 122 Q280 74 342 122 L342 232 Z"
+                fill="#0d1d3e" opacity=".85"/>
+          <g stroke="#8fb4e8" stroke-width="1.6" opacity=".8">
+            <path d="M236 128 L236 214" /><path d="M280 108 L280 216"/><path d="M324 128 L324 214"/>
+            <path d="M224 152 Q280 116 336 152"/>
+          </g>
+          <circle cx="280" cy="120" r="9" fill="#cfe4ff">
+            <animate attributeName="opacity" values="1;.55;1" dur="2.6s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="280" cy="120" r="16" fill="#cfe4ff" opacity=".25" filter="url(#softG)"/>
+          <!-- отражение врат на полу -->
+          <rect x="204" y="232" width="152" height="26" fill="#3a5a9a" opacity=".22" filter="url(#softG)"/>
+        </g>
+
+        <!-- Теневик -->
+        <g>
+          <ellipse cx="280" cy="262" rx="40" ry="7" fill="#000" opacity=".6"/>
+          <path d="M280 138 C312 138 326 164 326 190 C326 218 306 232 280 232 C254 232 234 218 234 190 C234 164 248 138 280 138 Z"
+                fill="url(#blobG)" stroke="#8b6ff0" stroke-width="2.5"/>
+          <path d="M258 148 C262 140 272 136 282 138" stroke="#c3b0ff" stroke-width="2.5"
+                fill="none" opacity=".8" stroke-linecap="round"/>
+          <circle cx="270" cy="182" r="6.5" fill="#fff"/>
+          <circle cx="290" cy="182" r="6.5" fill="#fff"/>
+          <circle cx="271.5" cy="183.5" r="3" fill="#100b28"/>
+          <circle cx="291.5" cy="183.5" r="3" fill="#100b28"/>
+          <circle cx="269" cy="180" r="1.4" fill="#fff"/>
+          <circle cx="289" cy="180" r="1.4" fill="#fff"/>
+          <path d="M272 202 q8 6 16 0" stroke="#cfe4ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="252" cy="228" rx="8" ry="4" fill="#2a1c66" opacity=".9"/>
+          <ellipse cx="308" cy="226" rx="6" ry="3.4" fill="#2a1c66" opacity=".8"/>
+        </g>
+
+        <!-- Светлячок -->
+        <g>
+          <circle cx="118" cy="176" r="20" fill="url(#fireflyG)"/>
+          <ellipse cx="118" cy="176" rx="6.5" ry="7.5" fill="#2b2410"/>
+          <circle cx="116" cy="172" r="2.1" fill="#fff"/>
+          <circle cx="121" cy="172" r="2.1" fill="#fff"/>
+          <circle cx="116.6" cy="172.6" r="1" fill="#000"/>
+          <circle cx="121.6" cy="172.6" r="1" fill="#000"/>
+          <ellipse cx="112" cy="186" rx="5" ry="8" fill="#e8e8ff" opacity=".28"/>
+          <ellipse cx="124" cy="186" rx="5" ry="8" fill="#e8e8ff" opacity=".22"/>
+          <path d="M112 166 l-5 -8 M124 166 l5 -8" stroke="#7a6a20" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div id="dlg" class="box" role="log" aria-live="polite">
+      <div id="dlg-who"><span class="who"></span></div>
+      <span id="dlg-text"></span>
+      <div class="cont">&#9660;</div>
+    </div>
+  </section>
+
+  <!-- ============ БОЙ ============ -->
+  <section id="battle" hidden tabindex="-1">
+    <div class="enemy" id="enemy-wrap">
+      <div id="dmg-pop"></div>
+
+      <!-- Теневик -->
+      <svg id="svg-shadow" width="130" height="110" viewBox="0 0 130 110" aria-label="Теневик">
+        <defs>
+          <radialGradient id="gr1" cx="38%" cy="32%" r="78%">
+            <stop offset="0" stop-color="#8a6ef2"/>
+            <stop offset=".55" stop-color="#45319e"/>
+            <stop offset="1" stop-color="#1b1145"/>
+          </radialGradient>
+          <filter id="f1" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="1.4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="65" cy="102" rx="46" ry="6" fill="#000" opacity=".55"/>
+        <path d="M65 8 C98 8 113 35 113 60 C113 87 94 100 65 100 C36 100 17 87 17 60 C17 35 31 8 65 8 Z"
+              fill="url(#gr1)" stroke="#8b6ff0" stroke-width="2.5" filter="url(#f1)"/>
+        <path d="M36 20 C44 12 56 9 66 10" stroke="#c9b8ff" stroke-width="3"
+              fill="none" opacity=".75" stroke-linecap="round"/>
+        <path d="M24 44 C22 36 26 26 33 20" stroke="#c9b8ff" stroke-width="2.4"
+              fill="none" opacity=".45" stroke-linecap="round"/>
+        <circle cx="47" cy="56" r="7.5" fill="#fff"/>
+        <circle cx="83" cy="56" r="7.5" fill="#fff"/>
+        <circle cx="48.5" cy="57.5" r="3.4" fill="#141033"/>
+        <circle cx="84.5" cy="57.5" r="3.4" fill="#141033"/>
+        <circle cx="45" cy="53" r="1.7" fill="#fff"/>
+        <circle cx="81" cy="53" r="1.7" fill="#fff"/>
+        <path d="M49 78 q16 11 32 0" stroke="#d8ccff" stroke-width="3.2"
+              fill="none" stroke-linecap="round"/>
+        <ellipse cx="36" cy="94" rx="9" ry="4.5" fill="#2a1c66"/>
+        <ellipse cx="95" cy="92" rx="7" ry="4" fill="#2a1c66"/>
+      </svg>
+
+      <!-- Полутень -->
+      <svg id="svg-mini" width="130" height="110" viewBox="0 0 130 110" aria-label="Полутень" style="display:none">
+        <defs>
+          <linearGradient id="gr2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#15151f"/>
+            <stop offset=".5" stop-color="#3a3a55"/>
+            <stop offset="1" stop-color="#4a4a6e"/>
+          </linearGradient>
+          <radialGradient id="puddleG" cx="50%" cy="40%" r="70%">
+            <stop offset="0" stop-color="#5a5a8a"/>
+            <stop offset="1" stop-color="#14141f"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="66" cy="100" rx="42" ry="7" fill="url(#puddleG)" opacity=".9"/>
+        <ellipse cx="66" cy="99" rx="30" ry="4" fill="#7c7cb4" opacity=".35"/>
+        <path d="M66 10 C100 14 112 46 100 72 C90 92 62 98 40 86 C52 82 58 70 54 56 C50 42 38 32 28 32 C36 16 50 8 66 10 Z"
+              fill="url(#gr2)" stroke="#9a9ac4" stroke-width="2.5"/>
+        <path d="M30 30 C38 18 50 12 62 11" stroke="#c8c8ee" stroke-width="2.6"
+              fill="none" opacity=".7" stroke-linecap="round"/>
+        <circle cx="72" cy="46" r="6" fill="#fff"/><circle cx="73" cy="47" r="3" fill="#000"/>
+        <circle cx="92" cy="40" r="6" fill="#fff"/><circle cx="93" cy="41" r="3" fill="#000"/>
+        <circle cx="70" cy="43.5" r="1.5" fill="#fff"/><circle cx="90" cy="37.5" r="1.5" fill="#fff"/>
+        <path d="M78 62 q8 -6 14 2" stroke="#d8d8f4" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="52" cy="84" rx="10" ry="4" fill="#101018" opacity=".9"/>
+      </svg>
+
+      <!-- Страж Порога -->
+      <svg id="svg-boss" width="150" height="170" viewBox="0 0 150 175" aria-label="Страж Порога" style="display:none">
+        <defs>
+          <linearGradient id="armorG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3a5290"/>
+            <stop offset=".45" stop-color="#1a2750"/>
+            <stop offset="1" stop-color="#080d1f"/>
+          </linearGradient>
+          <linearGradient id="edgeG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#bcd8ff"/>
+            <stop offset="1" stop-color="#5f86c9"/>
+          </linearGradient>
+          <radialGradient id="eyeG" cx="50%" cy="45%" r="55%">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset=".55" stop-color="#cfe8ff"/>
+            <stop offset="1" stop-color="#7fb4ff"/>
+          </radialGradient>
+          <filter id="f2" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4"/>
+          </filter>
+          <filter id="f3" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="1.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="75" cy="164" rx="52" ry="7" fill="#000" opacity=".6"/>
+        <circle cx="75" cy="80" r="34" fill="#7fb4ff" opacity=".2" filter="url(#f2)"/>
+        <path d="M75 6 L136 55 L136 132 L75 162 L14 132 L14 55 Z"
+              fill="url(#armorG)" stroke="url(#edgeG)" stroke-width="3.5" filter="url(#f3)"/>
+        <path d="M75 18 L124 60 L124 126 L75 149 L26 126 L26 60 Z"
+              fill="none" stroke="#8fb4e8" stroke-width="1.4" opacity=".55"/>
+        <g stroke="#8fb4e8" stroke-width="1.6" opacity=".7">
+          <path d="M26 60 L75 34 L124 60"/>
+          <path d="M26 126 L75 152 L124 126"/>
+        </g>
+        <g stroke="#cfe4ff" stroke-width="1.3" opacity=".5">
+          <path d="M34 92 L28 104"/><path d="M116 92 L122 104"/>
+          <path d="M60 22 L56 32"/><path d="M90 22 L94 32"/>
+        </g>
+        <circle cx="75" cy="78" r="30" fill="#0a0f22" stroke="#9cc4ff" stroke-width="3"/>
+        <circle id="boss-eye" cx="75" cy="78" r="11" fill="url(#eyeG)"/>
+        <circle cx="71.5" cy="74.5" r="3.2" fill="#fff" opacity=".95"/>
+        <circle cx="75" cy="78" r="4.6" fill="#0a1430"/>
+        <path d="M48 124 h54" stroke="url(#edgeG)" stroke-width="4.5" stroke-linecap="round"/>
+        <g fill="#9cc4ff">
+          <circle cx="20" cy="70" r="3"/><circle cx="130" cy="70" r="3"/>
+          <circle cx="24" cy="112" r="2.5"/><circle cx="126" cy="112" r="2.5"/>
+        </g>
+      </svg>
+
+      <div class="name"><span id="ename">ТЕНЕВИК</span> &nbsp;<span id="ehp-num">120/120</span></div>
+      <div class="hpbar" style="max-width:220px"><div class="hpfill" id="ehp-fill" style="background:#b46cff"></div></div>
+    </div>
+
+    <div id="field">
+      <div class="enemy-say" id="enemy-say"></div>
+      <canvas id="cv" width="560" height="190"></canvas>
+      <div id="timing"><div class="zone"></div><div id="cursor"></div></div>
+    </div>
+
+    <div class="statusbar">
+      <div class="hpwrap"><span>ЗД</span><div class="hpbar"><div class="hpfill" id="hp-fill"></div></div>
+        <span class="hpnum" id="hp-num">24/24</span></div>
+      <div class="tpwrap"><span>ТП</span><div class="tpbar"><div class="tpfill" id="tp-fill"></div></div>
+        <span class="tpnum" id="tp-num">0/100</span></div>
+    </div>
+
+    <div class="menu" id="main-menu">
+      <button class="btn" id="btn-fight">БОЙ</button>
+      <button class="btn" id="btn-act">ЖЕСТ</button>
+      <button class="btn" id="btn-item">ВЕЩЬ</button>
+      <button class="btn blue" id="btn-magic" hidden>МАГИЯ</button>
+      <button class="btn" id="btn-mercy">МИЛОСТЬ</button>
+    </div>
+    <div class="sub" id="act-menu" hidden></div>
+    <div class="sub" id="item-menu" hidden>
+      <button class="btn" id="it-pie" hidden>ЛАМПОВОЕ МАСЛО (+12 ЗД)</button>
+      <button class="btn" id="it-back" hidden>НАЗАД</button>
+    </div>
+    <div class="sub" id="magic-menu" hidden>
+      <button class="btn blue" id="mg-heal" hidden>ИСЦЕЛЕНИЕ (32 ТП)</button>
+      <button class="btn blue" id="mg-shield" hidden>ЩИТ (24 ТП)</button>
+      <button class="btn" id="mg-back" hidden>НАЗАД</button>
+    </div>
+    <div id="actmsg"></div>
+
+    <div class="touchpad" aria-hidden="true">
+      <button class="btn" data-k="ArrowLeft">&#9664;</button>
+      <button class="btn" data-k="ArrowUp">&#9650;</button>
+      <button class="btn" data-k="ArrowDown">&#9660;</button>
+      <button class="btn" data-k="ArrowRight">&#9654;</button>
+      <button class="btn" data-k="z">Z</button>
+    </div>
+    <p class="hint" id="battle-hint" style="font-size:14px"></p>
+  </section>
+
+  <!-- ============ ФИНАЛ ============ -->
+  <section id="end" hidden tabindex="-1">
+    <div class="big" id="end-title">ПОРОГ ПРОЙДЕН</div>
+    <div id="end-text" class="box" style="max-width:560px; text-align:left"></div>
+    <div class="statline" id="end-stats"></div>
+    <div id="end-more">ПРОДОЛЖЕНИЕ СЛЕДУЕТ...</div>
+    <div class="endbtns">
+      <button class="btn" id="btn-retry" hidden>ПОПРОБОВАТЬ СНОВА</button>
+      <button class="btn" id="btn-restart" style="max-width:280px">В НАЧАЛО</button>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ================= утилиты ================= */
+const $ = id => document.getElementById(id);
+const show = el => { el.hidden = false; el.focus({preventScroll:true}); };
+const hide = el => { el.hidden = true; };
+const rand = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+/* ================= звук ================= */
+let actx = null;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function blip(freq, dur, type){
+  const c = audio(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type||"square"; o.frequency.value = freq||440;
+  g.gain.setValueAtTime(.06, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + (dur||.06));
+  o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + (dur||.06) + .02);
+}
+function jingle(notes){ notes.forEach(n => setTimeout(()=>blip(n[0], n[1]||.15, "triangle"), n[2])); }
+
+/* ================= состояние ================= */
+const G = {
+  screen:"intro", phase:"idle",
+  maxhp:24, hp:24, tp:0,
+  battleIdx:0, round:0, lastPhase:0,
+  actsUsed:0, sings:0, mercy:false, itemUsed:false,
+  btnIdx:0, sub:null, shield:0, busy:false,
+  totalRounds:0, sparedShadow:false, sparedCount:0
+};
+let BTNS = ["btn-fight","btn-act","btn-item","btn-mercy"];
+const FIELD_W = 560, FIELD_H = 190;
+const heart = {x:FIELD_W/2, y:FIELD_H/2, r:7, inv:0};
+let dodge = null;
+
+/* ================= печать текста ================= */
+let typer = null;
+const WHO_CLASS = {
+  "СВЕТЛЯЧОК":"who-y", "СТРАЖ ПОРОГА":"who-b",
+  "ПОЛУТЕНЬ":"who-g", "ТЕНЕВИК":"who-p"
+};
+function say(pages, cb){
+  const box = $("dlg"), t = $("dlg-text"), w = $("dlg-who");
+  let p = 0, i = 0, done = false, timer = null;
+  const norm = p => typeof p === "string" ? {w:null, t:p} : p;
+  function showPage(pg){
+    const who = pg.w || "";
+    w.style.display = who ? "block" : "none";
+    if(who){
+      const tag = w.querySelector(".who");
+      tag.textContent = who;
+      tag.className = "who " + (WHO_CLASS[who] || "who-b");
+    }
+  }
+  function type(){
+    const page = pages[p];
+    if(i < page.t.length){
+      t.textContent = page.t.slice(0, ++i);
+      if(page.t[i-1] !== " ") blip(620, .03);
+      timer = setTimeout(type, 26);
+    } else { done = true; }
+  }
+  function skip(){
+    if(!done){ t.textContent = pages[p].t; i = pages[p].t.length; done = true; return; }
+    p++;
+    if(p < pages.length){
+      done = false; i = 0; t.textContent = "";
+      showPage(pages[p]); type();
+    } else { box.onclick = null; typer = null; if(cb) cb(); }
+  }
+  box.onclick = skip;
+  typer = skip;
+  pages = pages.map(norm);
+  showPage(pages[0]); t.textContent = ""; type();
+}
+function skipTyping(){ if(typer) typer(); }
+
+/* ================= диалог ================= */
+function dialogue(pages, cb){
+  G.screen = "dialogue"; G.phase = "idle";
+  hide($("intro")); hide($("title2")); hide($("battle")); hide($("end"));
+  show($("dialogue"));
+  say(pages, () => setTimeout(cb, 300));
+}
+
+/* ================= конфиг битв ================= */
+const PERIOD = {quad:340, rain:380, waves:520, spiral:110, burst:1000, homing:2600};
+
+const BATTLES = [
+  {
+    name:"ТЕНЕВИК", maxhp:120, dur:6000, noMagic:true, color:"#b46cff",
+    intro:"...буль-буль... кто потревожил тень?",
+    afterLines:[
+      "буль... тени не любят свет!",
+      "шшш... утонешь в темноте!",
+      "я — всего лишь эхо, но я всё равно злюсь!"
+    ],
+    spareActs:2, phases:null, setsFn:null, pattern:"quad",
+    acts:[
+      {id:"look", label:"ОСМОТРЕТЬ", msg:"* ТЕНЕВИК — 120 ЗД.\n* Мягкий, фиолетовый и очень одинокий."},
+      {id:"praise", label:"ПОХВАЛИТЬ", praise:true}
+    ],
+    praiseMsgs:[
+      "* Ты похвалил тень. Она размягчилась... немного.",
+      "* Теневик заметно подобрел. МИЛОСТЬ теперь доступна!"
+    ]
+  },
+  {
+    name:"ПОЛУТЕНЬ", maxhp:80, dur:5600, noMagic:false, color:"#9a9ac4",
+    intro:"полутень... вползла... готовится...",
+    afterLines:["полутень... шуршит...","я тут... и не тут...","тьма наполовину злая!"],
+    spareActs:2, phases:null,
+    setsFn:() => G.round <= 2 ? ["rain"] : (G.round <= 4 ? ["rain","waves"] : ["rain","waves","spiral"]),
+    acts:[
+      {id:"look", label:"ОСМОТРЕТЬ", msg:"* ПОЛУТЕНЬ — 80 ЗД.\n* Наполовину тень, наполовину мокрое пятно."},
+      {id:"praise", label:"ПОХВАЛИТЬ", praise:true}
+    ],
+    praiseMsgs:[
+      "* Ты похвалил лужу. Она зарделась... насколько вообще может зарделась лужа.",
+      "* Полутень заметно подобрела. МИЛОСТЬ теперь доступна!"
+    ]
+  },
+  {
+    name:"СТРАЖ ПОРОГА", maxhp:150, dur:5500, noMagic:false, color:"#7fb4ff",
+    intro:"Я — ПОРОГ. Мимо меня не проходят. Не проходили. Не будут.",
+    afterLines:["СТОЙ. СТОЙ. СТОЙ.","Свет не спрашивает разрешения.","Ты — гость. Гости уходят."],
+    spareSings:2, setsFn:null, speed:.78, rate:.65,
+    phases:[
+      {until:.66, sets:["rain"]},
+      {until:.33, sets:["rain","waves"]},
+      {until:-1,  sets:["rain","waves","spiral"]}
+    ],
+    acts:[
+      {id:"look", label:"ОСМОТРЕТЬ", msg:"* СТРАЖ ПОРОГА — 150 ЗД.\n* Его доспехи пахнут лунным светом и запертой дверью."},
+      {id:"sing", label:"СПЕТЬ", sing:true}
+    ],
+    singMsgs:[
+      "* Ты напел первую строчку. Страж не двигается, но и не уходит.",
+      "* Ты допел. Страж молчит... но молчит по-другому. МИЛОСТЬ теперь доступна!",
+      "* Ты спел ещё раз. Страж едва заметно постукивал в такт."
+    ]
+  }
+];
+
+/* ================= бой ================= */
+function startBattle(i){
+  G.battleIdx = i;
+  const B = BATTLES[i];
+  G.enemy = {hp:B.maxhp, maxhp:B.maxhp};
+  G.round = 0; G.lastPhase = 0; G.actsUsed = 0; G.sings = 0;
+  G.mercy = false; G.itemUsed = false; G.shield = 0; G.busy = false;
+  hide($("dialogue")); hide($("end"));
+  show($("battle"));
+  G.screen = "battle"; G.phase = "menu";
+  $("ename").textContent = B.name;
+  $("svg-shadow").style.display = i===0 ? "" : "none";
+  $("svg-mini").style.display = i===1 ? "" : "none";
+  $("svg-boss").style.display = i===2 ? "" : "none";
+  $("ehp-fill").style.background = B.color;
+  $("boss-eye").style.fill = "url(#eyeG)";
+  setBtnList(!B.noMagic);
+  buildActMenu();
+  closeSub();
+  selectBtn(0);
+  updateBars();
+  enemySay(B.intro);
+  setHint("Выбери действие: &#8592; &#8594; и Z, или нажми кнопку мышью");
+}
+function setBtnList(withMagic){
+  BTNS = withMagic
+    ? ["btn-fight","btn-act","btn-item","btn-magic","btn-mercy"]
+    : ["btn-fight","btn-act","btn-item","btn-mercy"];
+  $("btn-magic").hidden = !withMagic;
+  G.btnIdx = clamp(G.btnIdx, 0, BTNS.length-1);
+}
+function enemySay(t){ $("enemy-say").textContent = "* " + t; $("enemy-say").style.display = "flex"; }
+function setHint(t){ $("battle-hint").innerHTML = t; }
+
+function updateBars(){
+  $("hp-num").textContent = G.hp + "/" + G.maxhp;
+  $("hp-fill").style.width = (100*G.hp/G.maxhp) + "%";
+  $("tp-num").textContent = G.tp + "/100";
+  $("tp-fill").style.width = G.tp + "%";
+  if(!G.enemy) return;
+  $("ehp-num").textContent = Math.max(0,Math.ceil(G.enemy.hp)) + "/" + G.enemy.maxhp;
+  $("ehp-fill").style.width = Math.max(0,100*G.enemy.hp/G.enemy.maxhp) + "%";
+  $("btn-mercy").classList.toggle("spare-able", G.mercy);
+}
+function pop(text, heal){
+  const d = $("dmg-pop"); d.textContent = text;
+  d.className = heal ? "heal show" : "show";
+  setTimeout(()=> d.className = "", 900);
+}
+function addTP(n){ G.tp = clamp(G.tp + n, 0, 100); updateBars(); }
+
+function damageFor(offset){
+  return Math.max(3, Math.round(40 - offset*80 + rand(-3,3)));
+}
+
+function selectBtn(i){
+  G.btnIdx = clamp(i, 0, BTNS.length-1);
+  BTNS.forEach((b,k)=> $(b).classList.toggle("sel", k===G.btnIdx));
+}
+function confirmKey(){
+  if(G.screen === "intro"){ startGame(); return; }
+  if(G.screen === "title2"){ startCh2(); return; }
+  if(typer){ skipTyping(); return; }
+  if(G.screen !== "battle") return;
+  if(G.phase === "attack"){ const h = $("battle").__attackHit; if(h) h(); return; }
+  if(G.phase === "sub" && G.sub){ clickSub(G.sub.list[G.sub.idx]); return; }
+  if(G.phase === "menu") menuAction(BTNS[G.btnIdx]);
+}
+function menuAction(id){
+  if(G.busy || G.screen !== "battle" || G.phase !== "menu") return;
+  blip(880,.05);
+  if(id === "btn-fight"){ startAttack(); }
+  else if(id === "btn-act"){ openSub(G.actList); }
+  else if(id === "btn-item"){
+    if(G.itemUsed){ $("actmsg").textContent = "* В сумке только крошки."; return; }
+    openSub(["it-pie","it-back"]);
+  }
+  else if(id === "btn-magic"){ openSub(["mg-heal","mg-shield","mg-back"]); }
+  else if(id === "btn-mercy"){
+    if(G.mercy){ winBattle("spare"); }
+    else {
+      $("actmsg").textContent = BATTLES[G.battleIdx].mercyFail ||
+        "* Он пока не готов к миру.";
+      enemyTurn();
+    }
+  }
+}
+function openSub(list){
+  closeSub(true);
+  G.sub = {list, idx:0};
+  $("main-menu").hidden = true;
+  list.forEach(id => $(id).hidden = false);
+  G.phase = "sub";
+  list.forEach((id,k)=> $(id).classList.toggle("sel", k===0));
+}
+function closeSub(keepPhase){
+  ["act-menu","item-menu","magic-menu"].forEach(id => $(id).hidden = true);
+  if(G.sub) G.sub.list.forEach(id => $(id).classList.remove("sel"));
+  G.sub = null;
+  $("main-menu").hidden = false;
+  if(!keepPhase) G.phase = "menu";
+}
+function paintSubIdx(id){
+  if(!G.sub) return;
+  const k = G.sub.list.indexOf(id);
+  if(k >= 0){ G.sub.idx = k; G.sub.list.forEach((x,i)=> $(x).classList.toggle("sel", i===k)); }
+}
+function clickSub(id){ const fn = G.subHandlers[id]; if(fn) fn(); }
+
+/* --- меню жестов --- */
+function buildActMenu(){
+  const am = $("act-menu"); am.innerHTML = "";
+  G.subHandlers = G.subHandlers || {};
+  const B = BATTLES[G.battleIdx];
+  const list = [];
+  B.acts.forEach(a => {
+    const id = "act-" + a.id;
+    const b = document.createElement("button");
+    b.className = "btn"; b.id = id; b.hidden = true; b.textContent = a.label;
+    b.addEventListener("click", () => { paintSubIdx(id); doAct(a); });
+    am.appendChild(b);
+    G.subHandlers[id] = () => doAct(a);
+    list.push(id);
+  });
+  const back = document.createElement("button");
+  back.className = "btn"; back.id = "act-back"; back.hidden = true; back.textContent = "НАЗАД";
+  back.addEventListener("click", closeSub);
+  am.appendChild(back);
+  G.subHandlers["act-back"] = closeSub;
+  G.actList = list.concat(["act-back"]);
+}
+G.subHandlers = {
+  "it-pie": useItem, "it-back": closeSub,
+  "mg-heal": castHeal, "mg-shield": castShield, "mg-back": closeSub
+};
+
+/* --- БОЙ: таймер атаки --- */
+function startAttack(){
+  G.phase = "attack";
+  $("enemy-say").style.display = "none";
+  $("main-menu").hidden = true;
+  const bar = $("timing"), cur = $("cursor");
+  bar.style.display = "block";
+  let t0 = performance.now(), pressed = false;
+  const DUR = 1100;
+  function frame(now){
+    if(pressed) return;
+    const x = ((now - t0) % DUR) / DUR;
+    cur.style.left = (x*100).toFixed(2) + "%";
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  $("battle").__attackHit = hit;
+  document.addEventListener("keydown", attackKeyHandler);
+  function hit(){
+    if(pressed) return; pressed = true;
+    const x = parseFloat(cur.style.left)/100;
+    const off = Math.abs(x - .5);
+    const dmg = damageFor(off);
+    bar.style.display = "none";
+    document.removeEventListener("keydown", attackKeyHandler);
+    hitEnemy(dmg);
+  }
+}
+function attackKeyHandler(e){
+  if(G.phase === "attack" && (e.key === "z" || e.key === "Z" || e.key === "Enter")){
+    e.preventDefault();
+    const h = $("battle").__attackHit; if(h) h();
+  }
+}
+function hitEnemy(dmg){
+  if(G.screen !== "battle" || G.phase === "done") return;
+  G.enemy.hp = Math.max(0, G.enemy.hp - dmg);
+  pop("-" + dmg);
+  blip(160,.25,"sawtooth");
+  const w = $("enemy-wrap"); w.classList.remove("hurt"); void w.offsetWidth; w.classList.add("hurt");
+  updateBars();
+  if(G.enemy.hp <= 0){ winBattle("fight"); return; }
+  const r = G.enemy.hp / G.enemy.maxhp;
+  if(G.battleIdx === 2){
+    if(r <= .33) $("boss-eye").style.fill = "#ff5a5a";
+    else if(r <= .66) $("boss-eye").style.fill = "#ffe17a";
+  }
+  $("actmsg").textContent = "* Ты нанёс " + dmg + " урона!";
+  G.phase = "idle";
+  setTimeout(enemyTurn, 700);
+}
+
+/* --- ход врага: увороты --- */
+function enemyTurn(){
+  if(G.screen !== "battle" || G.phase === "done") return;
+  G.round++; G.totalRounds++;
+  closeSub(true);
+  const B = BATTLES[G.battleIdx];
+  enemySay(B.afterLines[(G.round-1) % B.afterLines.length]);
+  setTimeout(startDodge, 650);
+}
+
+function currentSets(){
+  const B = BATTLES[G.battleIdx];
+  if(B.setsFn) return B.setsFn();
+  if(B.phases){
+    const r = G.enemy.hp / G.enemy.maxhp;
+    for(const p of B.phases){ if(r > p.until) return p.sets; }
+    return B.phases[B.phases.length-1].sets;
+  }
+  return ["rain"];
+}
+
+function startDodge(){
+  const sets = currentSets();
+  dodge = {t:0, dur:BATTLES[G.battleIdx].dur, bullets:[], timers:{}, over:false, tpTick:0, sa:0, raf:0};
+  sets.forEach(id => dodge.timers[id] = 0);
+  heart.x = FIELD_W/2; heart.y = FIELD_H/2; heart.inv = 0;
+  $("enemy-say").style.display = "none";
+  setHint("Уворачивайся! Стрелки или WASD. Пролетай впритирку к пулям — копишь ТП" +
+          (BATTLES[G.battleIdx].noMagic ? "" : ". Зелёные капли лечат"));
+  let prev = performance.now();
+  dodge.raf = requestAnimationFrame(function loop(now){
+    if(!dodge || dodge.over) return;
+    const dt = Math.min(50, now - prev); prev = now;
+    dodge.t += dt;
+    const sp = .22;
+    if(KEY["ArrowLeft"]||KEY["a"]||KEY["ф"]) heart.x -= sp*dt;
+    if(KEY["ArrowRight"]||KEY["d"]||KEY["в"]) heart.x += sp*dt;
+    if(KEY["ArrowUp"]||KEY["w"]||KEY["ц"]) heart.y -= sp*dt;
+    if(KEY["ArrowDown"]||KEY["s"]||KEY["ы"]) heart.y += sp*dt;
+    heart.x = clamp(heart.x, heart.r, FIELD_W-heart.r);
+    heart.y = clamp(heart.y, heart.r, FIELD_H-heart.r);
+    if(heart.inv > 0) heart.inv -= dt;
+    if(G.shield > 0) G.shield -= dt;
+    dodge.tpTick += dt;
+    if(dodge.tpTick > 700){ dodge.tpTick -= 700; addTP(1); }
+    const Bc = BATTLES[G.battleIdx];
+    const s = (.8 + G.battleIdx*.18 + (G.round-1)*.05) * (Bc.speed || 1);
+    for(const id in dodge.timers){
+      dodge.timers[id] -= dt;
+      if(dodge.timers[id] <= 0){ spawnPattern(id, s); dodge.timers[id] = PERIOD[id] / (Bc.rate || 1); }
+    }
+    for(const b of dodge.bullets){
+      if(b.type === "heal"){
+        b.x += b.vx*dt/1000; b.y += b.vy*dt/1000;
+        if(Math.hypot(b.x-heart.x, b.y-heart.y) < b.r + heart.r - 2){
+          b.dead = true;
+          G.hp = Math.min(G.maxhp, G.hp + 1);
+          pop("+1", true); blip(900,.08,"sine"); updateBars();
+        }
+        continue;
+      }
+      if(b.wave){
+        b.phase = (b.phase||0) + b.wave.freq*dt;
+        b.x += b.vx*dt/1000;
+        b.y = b.wave.wy0 + Math.sin(b.phase)*b.wave.amp;
+      } else {
+        if(b.type === "home"){
+          b.life -= dt;
+          const dx = heart.x-b.x, dy = heart.y-b.y, d = Math.hypot(dx,dy)||1;
+          b.vx += dx/d*130*dt/1000; b.vy += dy/d*130*dt/1000;
+          const v = Math.hypot(b.vx,b.vy), cap = 125*s;
+          if(v > cap){ b.vx = b.vx/v*cap; b.vy = b.vy/v*cap; }
+        }
+        b.x += b.vx*dt/1000; b.y += b.vy*dt/1000;
+      }
+      if(b.type === "home" && b.life <= 0){ b.dead = true; continue; }
+      const dist = Math.hypot(b.x-heart.x, b.y-heart.y);
+      if(dist < b.r + heart.r + 11 && !b.grazed){
+        b.grazed = true; addTP(2); blip(1300,.03,"sine");
+      }
+      if(dist < b.r + heart.r - 2){
+        if(G.shield > 0){ b.dead = true; blip(300,.08,"sine"); }
+        else if(heart.inv <= 0){
+          G.hp--; heart.inv = 900; blip(120,.2,"square");
+          document.body.classList.remove("shake"); void document.body.offsetWidth;
+          document.body.classList.add("shake");
+          updateBars();
+          if(G.hp <= 0){ endDodge(); loseBattle(); return; }
+        }
+      }
+    }
+    dodge.bullets = dodge.bullets.filter(b =>
+      !b.dead && b.x>-24 && b.x<FIELD_W+24 && b.y>-24 && b.y<FIELD_H+24);
+    draw();
+    if(dodge.t >= dodge.dur){ endDodge(); afterDodge(); return; }
+    dodge.raf = requestAnimationFrame(loop);
+  });
+}
+
+function spawnPattern(id, s){
+  const b = dodge.bullets;
+  if(id === "quad"){
+    const side = Math.floor(rand(0,4));
+    let x, y, vx, vy;
+    if(side === 0){ x = rand(20,FIELD_W-20); y = -10; vx = rand(-30,30); vy = rand(80,140)*s; }
+    else if(side === 1){ x = FIELD_W+10; y = rand(20,FIELD_H-20); vx = -rand(80,140)*s; vy = rand(-30,30); }
+    else if(side === 2){ x = rand(20,FIELD_W-20); y = FIELD_H+10; vx = rand(-30,30); vy = -rand(80,140)*s; }
+    else { x = -10; y = rand(20,FIELD_H-20); vx = rand(80,140)*s; vy = rand(-30,30); }
+    b.push({x, y, vx, vy, r:6});
+  }
+  else if(id === "rain"){
+    b.push({x:rand(20,FIELD_W-20), y:-10, vx:rand(-15,15), vy:rand(95,150)*s, r:6});
+    if(Math.random() < .16)
+      b.push({x:rand(20,FIELD_W-20), y:-10, vx:0, vy:70*s, r:7, type:"heal"});
+  }
+  else if(id === "waves"){
+    const left = Math.random() < .5;
+    b.push({x: left?-10:FIELD_W+10, y:rand(30,FIELD_H-30),
+            vx:(left?1:-1)*115*s, vy:0,
+            wave:{wy0:rand(30,FIELD_H-30), amp:rand(16,26), freq:rand(.004,.007)}});
+    b[b.length-1].phase = rand(0,6.28);
+  }
+  else if(id === "spiral"){
+    dodge.sa += .55;
+    const arms = dodge.t > 3200 ? 2 : 1;
+    for(let k=0;k<arms;k++){
+      const a = dodge.sa + k*Math.PI;
+      b.push({x:FIELD_W/2, y:26, vx:Math.cos(a)*95*s, vy:Math.abs(Math.sin(a))*60*s + 45*s, r:6});
+    }
+  }
+  else if(id === "burst"){
+    dodge.sa += .3;
+    const n = 10;
+    for(let k=0;k<n;k++){
+      const a = dodge.sa + k*2*Math.PI/n;
+      b.push({x:FIELD_W/2, y:FIELD_H/2, vx:Math.cos(a)*85*s, vy:Math.sin(a)*85*s, r:5});
+    }
+  }
+  else if(id === "homing"){
+    b.push({x:rand(20,FIELD_W-20), y:-10, vx:0, vy:60*s, r:7, type:"home", life:5200});
+  }
+}
+
+function endDodge(){
+  if(!dodge) return;
+  dodge.over = true; cancelAnimationFrame(dodge.raf);
+  dodge = null;
+  cx.clearRect(0,0,FIELD_W,FIELD_H);
+}
+
+function draw(){
+  cx.clearRect(0,0,FIELD_W,FIELD_H);
+  if(!dodge) return;
+  /* пули со свечением */
+  for(const b of dodge.bullets){
+    if(b.type === "heal"){
+      cx.shadowColor = "rgba(61,220,85,.9)"; cx.shadowBlur = 9;
+      cx.fillStyle = "#3ddc55";
+      cx.beginPath(); cx.arc(b.x,b.y,b.r,0,7); cx.fill();
+      cx.fillStyle = "#baffc8";
+      cx.beginPath(); cx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.35,0,7); cx.fill();
+      cx.shadowBlur = 0;
+    } else {
+      cx.shadowColor = "rgba(255,255,255,.7)"; cx.shadowBlur = 6;
+      cx.fillStyle = "#fff";
+      cx.save(); cx.translate(b.x,b.y); cx.rotate(Math.PI/4);
+      cx.fillRect(-b.r*.7,-b.r*.7,b.r*1.4,b.r*1.4);
+      cx.fillStyle = "#b9c8ff";
+      cx.fillRect(-b.r*.3,-b.r*.3,b.r*.6,b.r*.6);
+      cx.restore();
+      cx.shadowBlur = 0;
+    }
+  }
+  /* душа со свечением */
+  if(heart.inv > 0 && Math.floor(heart.inv/90)%2 === 1) return;
+  cx.shadowColor = G.shield > 0 ? "rgba(79,195,255,.95)" : "rgba(255,42,42,.95)";
+  cx.shadowBlur = 12;
+  cx.fillStyle = G.shield > 0 ? "#4fc3ff" : "#ff2a2a";
+  cx.beginPath();
+  cx.moveTo(heart.x, heart.y+heart.r);
+  cx.bezierCurveTo(heart.x-heart.r*1.6, heart.y-heart.r*.6, heart.x-heart.r*.6, heart.y-heart.r*1.7, heart.x, heart.y-heart.r*.4);
+  cx.bezierCurveTo(heart.x+heart.r*.6, heart.y-heart.r*1.7, heart.x+heart.r*1.6, heart.y-heart.r*.6, heart.x, heart.y+heart.r);
+  cx.fill();
+  cx.shadowBlur = 0;
+  cx.fillStyle = "rgba(255,255,255,.85)";
+  cx.beginPath(); cx.arc(heart.x-heart.r*.45, heart.y-heart.r*.55, heart.r*.3, 0, 7); cx.fill();
+}
+
+function afterDodge(){
+  if(G.screen !== "battle" || G.phase === "done") return;
+  G.phase = "menu";
+  closeSub();
+  selectBtn(G.btnIdx);
+  const B = BATTLES[G.battleIdx];
+  if(G.battleIdx === 2){
+    const r = G.enemy.hp / G.enemy.maxhp;
+    if(r <= .33 && G.lastPhase < 2){ G.lastPhase = 2; enemySay("ХВАТИТ. УТРО НЕ УЙДЁТ ПОД НЕГО."); }
+    else if(r <= .66 && G.lastPhase < 1){ G.lastPhase = 1; enemySay("ТЫ ЗАСТАВЛЯЕШЬ МЕНЯ ГОВОРИТЬ ГРОМЧЕ."); }
+    else enemySay(B.afterLines[G.round % B.afterLines.length]);
+  } else {
+    enemySay(B.afterLines[G.round % B.afterLines.length]);
+  }
+  const ok = B.spareActs ? G.actsUsed >= B.spareActs : G.sings >= B.spareSings;
+  if(ok && !G.mercy){
+    G.mercy = true; updateBars();
+    $("actmsg").textContent = "* МИЛОСТЬ теперь доступна!";
+  } else {
+    $("actmsg").textContent = "";
+  }
+  setHint("Выбери действие");
+}
+
+/* --- жесты, вещи, магия --- */
+function doAct(a){
+  if(G.phase !== "sub" || G.busy) return;
+  closeSub(true); G.phase = "menu";
+  const B = BATTLES[G.battleIdx];
+  if(a.praise){
+    G.actsUsed++;
+    $("actmsg").textContent = B.praiseMsgs[Math.min(G.actsUsed-1, B.praiseMsgs.length-1)];
+    if(G.actsUsed >= B.spareActs){ G.mercy = true; updateBars(); }
+  } else if(a.sing){
+    G.sings++;
+    $("actmsg").textContent = B.singMsgs[Math.min(G.sings-1, B.singMsgs.length-1)];
+    if(G.sings >= B.spareSings){ G.mercy = true; updateBars(); }
+  } else if(a.msg){
+    $("actmsg").textContent = a.msg;
+  }
+  addTP(10);
+  blip(700,.08,"triangle");
+  setTimeout(enemyTurn, 850);
+}
+function useItem(){
+  if(G.phase !== "sub" || G.itemUsed || G.busy) return;
+  closeSub(true); G.phase = "menu";
+  G.itemUsed = true;
+  const heal = Math.min(12, G.maxhp - G.hp);
+  G.hp += heal; pop("+" + heal, true); updateBars();
+  $("actmsg").textContent = "* Ты выпил лампового масла. Восстановлено " + heal + " ЗД! Пахнет ночниками.";
+  blip(500,.15,"triangle");
+  setTimeout(enemyTurn, 850);
+}
+function castHeal(){
+  if(G.phase !== "sub" || G.busy) return;
+  closeSub(true); G.phase = "menu";
+  if(G.tp < 32){ $("actmsg").textContent = "* Не хватает ТП. Пролетай ближе к пулям!"; return; }
+  G.tp -= 32;
+  const heal = Math.min(12, G.maxhp - G.hp);
+  G.hp += heal; pop("+" + heal, true); updateBars();
+  $("actmsg").textContent = "* ИСЦЕЛЕНИЕ! Восстановлено " + heal + " ЗД.";
+  blip(760,.2,"sine");
+  setTimeout(enemyTurn, 850);
+}
+function castShield(){
+  if(G.phase !== "sub" || G.busy) return;
+  closeSub(true); G.phase = "menu";
+  if(G.tp < 24){ $("actmsg").textContent = "* Не хватает ТП. Пролетай ближе к пулям!"; return; }
+  G.tp -= 24; G.shield = 2500; updateBars();
+  $("actmsg").textContent = "* ЩИТ! Следующие 2,5 секунды пули отскакивают от тебя.";
+  blip(520,.2,"sine");
+  setTimeout(enemyTurn, 850);
+}
+
+/* ================= победа / поражение ================= */
+function winBattle(how){
+  if(G.screen !== "battle" || G.phase === "done") return;
+  G.phase = "done";
+  endDodge();
+  document.removeEventListener("keydown", attackKeyHandler);
+  $("main-menu").hidden = true;
+  ["act-menu","item-menu","magic-menu"].forEach(id => $(id).hidden = true);
+  jingle([[660,.12,0],[880,.12,140],[1320,.3,280]]);
+  if(how === "spare") G.sparedCount++;
+  if(G.battleIdx === 0){
+    G.sparedShadow = (how === "spare");
+    dialogue(G.sparedShadow ? BRIDGE_SPARE : BRIDGE_FIGHT, showTitle2);
+  } else if(G.battleIdx === 1){
+    G.hp = G.maxhp; G.tp = 0;
+    dialogue(how === "spare" ? INT2_SPARE : INT2_FIGHT, () => startBattle(2));
+  } else {
+    dialogue(how === "spare" ? FIN_SPARE : FIN_FIGHT, () => showEnd(true));
+  }
+}
+function loseBattle(){
+  if(G.phase === "done") return;
+  G.phase = "done";
+  document.removeEventListener("keydown", attackKeyHandler);
+  blip(110,.6,"sawtooth");
+  setTimeout(() => showEnd(false), 400);
+}
+function showEnd(win){
+  G.screen = "end"; G.phase = "done"; G.busy = false;
+  endDodge();
+  document.removeEventListener("keydown", attackKeyHandler);
+  hide($("battle")); hide($("dialogue"));
+  const t = $("end-title"), x = $("end-text");
+  if(win){
+    t.textContent = "ПОРОГ ПРОЙДЕН"; t.className = "big win";
+    const rewards = ["* ТЫ ПОЛУЧИЛ:"];
+    if(G.sparedShadow) rewards.push("* носок тёмной шерсти (1 шт.),");
+    rewards.push("* рассвет (1 шт.),");
+    rewards.push("* дружбу светлячка (бессрочно).");
+    x.textContent = rewards.join("\n");
+    $("end-stats").textContent = "Битв пройдено: 3  •  Раундов пережито: " + G.totalRounds +
+      "  •  Пощажено: " + G.sparedCount + " из 3  •  ЗД: " + G.hp + "/" + G.maxhp;
+    $("end-more").hidden = false;
+    $("btn-retry").hidden = true;
+  } else {
+    t.textContent = "ИГРА ОКОНЧЕНА"; t.className = "big lose";
+    x.textContent = "* Твоя душа раскололась...\n* Но тени всегда дают второй шанс.\n* Оставайся твёрдым!";
+    $("end-stats").textContent = "Раундов пережито: " + G.totalRounds;
+    $("end-more").hidden = true;
+    $("btn-retry").hidden = false;
+  }
+  show($("end"));
+  blip(win ? 880 : 110, .5, win ? "triangle" : "sawtooth");
+}
+function retryBattle(){
+  hide($("end"));
+  G.hp = G.maxhp; G.tp = 16;
+  startBattle(G.battleIdx);
+}
+
+/* ================= сценарий ================= */
+const INTRO_LINES = [
+  "* Темнота...\n* Она густая, как чернила, и тёплая, как одеяло.",
+  "* Ты стоишь посреди пустого зала.\n* Где-то капает вода. Или это часы? Или нервы?",
+  "* Из угла поднимается нечто мягкое и фиолетовое.\n* Оно смотрит прямо на тебя.",
+  "* Бой начинается!"
+];
+const BRIDGE_SPARE = [
+  {w:"ТЕНЕВИК", t:"спасибо... я пойду... куда-то... подальше от света..."},
+  "* Теневик растворился в тени, оставив после себя что-то мягкое.",
+  "* ТЫ ПОЛУЧИЛ: носок тёмной шерсти (1 шт.).",
+  {w:"СВЕТЛЯЧОК", t:"Ты его ПОЩАДАЛ?! Я всё видел. Неплохо для того, кто вылез из темноты."},
+  {w:"СВЕТЛЯЧОК", t:"Я — СВЕТЛЯЧОК. Провожаю заблудших и комментирую события. Это моё призвание!"},
+  "* Дальше пол становится холоднее. Где-то впереди — порог."
+];
+const BRIDGE_FIGHT = [
+  "* Теневик рассыпался искрами. В искрах — что-то вроде прощального взгляда.",
+  {w:"СВЕТЛЯЧОК", t:"...Хм. Ты жёстче, чем я думал. Я — СВЕТЛЯЧОК. Провожаю заблудших и комментирую события."},
+  {w:"СВЕТЛЯЧОК", t:"Лучше поспешим, пока из темноты не вылезло что-то ещё."},
+  "* Дальше пол становится холоднее. Где-то впереди — порог."
+];
+const INT2_LINES = [
+  "* Ночь кончилась. Но не для тебя.",
+  {w:"СВЕТЛЯЧОК", t:"За этим залом есть ПОРОГ. За порогом света вообще нет. Совсем. Вообще."},
+  {w:"СВЕТЛЯЧОК", t:"Там дежурит СТРАЖ ПОРОГА. Он не злой. Он просто ОЧЕНЬ, ОЧЕНЬ серьёзный."},
+  "* Лестница уходит вниз. Ты шагаешь. Светлячок летит рядом и нервно моргает.",
+  "* Внизу — огромные врата и фигура, залитая бледным холодным светом.",
+  {w:"СТРАЖ ПОРОГА", t:"СТОЙ."},
+  {w:"СТРАЖ ПОРОГА", t:"Ни одна тень не прошла здесь живой. Ни один свет не вернулся обратно. Никогда."},
+  {w:"СТРАЖ ПОРОГА", t:"Кто ты — тень или свет? Ответь неправильно, и я узнаю это на практике."},
+  "* Из врат выползает лужица тьмы... и встаёт на дыбы.",
+  {w:"ПОЛУТЕНЬ", t:"полутень... наполовину тут... наполовину не тут..."},
+  {w:"СВЕТЛЯЧОК", t:"Это мелочь. Но мелочи кусаются!"}
+];
+const INT2_SPARE = [
+  {w:"ПОЛУТЕНЬ", t:"спасибо... наполовину... до встречи... наполовину..."},
+  "* Полутень просочилась под дверь. Светлячок сияет от гордости.",
+  {w:"СВЕТЛЯЧОК", t:"Я знал, что ты не такой! Держи — я подлатал твои раны."},
+  "* ЗД восстановлены.",
+  {w:"СТРАЖ ПОРОГА", t:"Ты был милостив к тени. Посмотрим, чем ответит свет."},
+  {w:"СТРАЖ ПОРОГА", t:"Входи, гость. Ворота открыты."}
+];
+const INT2_FIGHT = [
+  "* Полутень лопнула, как мыльный пузырь. Только тёмный.",
+  {w:"СВЕТЛЯЧОК", t:"...Ладно. Она была мелкая. Я подлатал твои раны — так и быть."},
+  "* ЗД восстановлены.",
+  {w:"СТРАЖ ПОРОГА", t:"Ты прошёл тень силой. Посмотрим, пройдёшь ли ты свет."},
+  {w:"СТРАЖ ПОРОГА", t:"Входи, гость. Ворота открыты. Открыты, как рана."}
+];
+const FIN_SPARE = [
+  {w:"СТРАЖ ПОРОГА", t:"Ты пел. Триста лет никто не пел у моих врат."},
+  {w:"СТРАЖ ПОРОГА", t:"Я сторожил утро от тех, кто хочет его украсть. А ты просто пришёл петь."},
+  {w:"СТРАЖ ПОРОГА", t:"Возьми рассвет. Он всё равно мне не принадлежит."},
+  "* Врата расходятся без единого звука."
+];
+const FIN_FIGHT = [
+  {w:"СТРАЖ ПОРОГА", t:"...Ты силён. Но сила — не то, что я сторожу."},
+  {w:"СТРАЖ ПОРОГА", t:"За вратами — утро. Настоящее. Первое за тысячу лет."},
+  "* Страж медленно наклоняет голову. Врата расходятся со скрипом."
+];
+
+/* ================= старт и переходы ================= */
+function startGame(){
+  if(G.busy) return;
+  audio();
+  Object.assign(G, {hp:24, tp:0, totalRounds:0, busy:false, sparedCount:0, sparedShadow:false});
+  updateBars();
+  dialogue(INTRO_LINES, () => startBattle(0));
+}
+function showTitle2(){
+  G.screen = "title2";
+  hide($("dialogue"));
+  show($("title2"));
+}
+function startCh2(){
+  if(G.busy) return;
+  audio();
+  updateBars();
+  dialogue(INT2_LINES, () => startBattle(1));
+}
+
+$("intro").addEventListener("click", startGame);
+$("intro").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === "z") startGame(); });
+$("title2").addEventListener("click", startCh2);
+$("title2").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === "z") startCh2(); });
+$("dlg").addEventListener("keydown", confirmKey);
+
+$("btn-retry").addEventListener("click", retryBattle);
+$("btn-restart").addEventListener("click", () => {
+  hide($("end")); G.screen = "intro"; show($("intro"));
+});
+
+/* ================= ввод ================= */
+const KEY = {};
+addEventListener("keydown", e => {
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key)) e.preventDefault();
+  KEY[e.key] = true;
+  if(e.key === "z" || e.key === "Z" || e.key === "Enter") confirmKey();
+  if(e.key === "x" || e.key === "X"){
+    skipTyping();
+    if(G.phase === "sub" && G.sub) closeSub();
+  }
+  if(G.screen === "battle" && G.phase === "menu"){
+    if(e.key === "ArrowLeft") selectBtn((G.btnIdx + BTNS.length - 1) % BTNS.length);
+    if(e.key === "ArrowRight") selectBtn((G.btnIdx + 1) % BTNS.length);
+  }
+  if(G.screen === "battle" && G.phase === "sub" && G.sub){
+    if(e.key === "ArrowUp"){ G.sub.idx = (G.sub.idx + G.sub.list.length - 1) % G.sub.list.length; paintSubIdx(G.sub.list[G.sub.idx]); }
+    if(e.key === "ArrowDown"){ G.sub.idx = (G.sub.idx + 1) % G.sub.list.length; paintSubIdx(G.sub.list[G.sub.idx]); }
+  }
+});
+addEventListener("keyup", e => KEY[e.key] = false);
+
+const cv = $("cv"), cx = cv.getContext("2d");
+
+/* ================= сенсорное управление ================= */
+document.querySelectorAll(".touchpad .btn").forEach(b => {
+  const k = b.dataset.k;
+  const down = e => { e.preventDefault(); if(k === "z") confirmKey(); else {
+    KEY[k] = true;
+    if(G.phase === "menu"){
+      if(k==="ArrowLeft") selectBtn((G.btnIdx + BTNS.length - 1) % BTNS.length);
+      if(k==="ArrowRight") selectBtn((G.btnIdx + 1) % BTNS.length);
+    }
+  } };
+  const up = e => { e.preventDefault(); KEY[k] = false; };
+  b.addEventListener("touchstart", down); b.addEventListener("touchend", up);
+  b.addEventListener("mousedown", down); b.addEventListener("mouseup", up);
+});
+
+selectBtn(0);
+</script>
+</body>
+</html>
